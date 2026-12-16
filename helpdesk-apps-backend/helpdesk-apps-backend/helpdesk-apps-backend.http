@@ -1,0 +1,120 @@
+@host = http://localhost:5249
+
+### =========================================================
+### 1. PENGUJIAN KATEGORI (Tugas c & Tugas d)
+### =========================================================
+
+### [BERHASIL 200] Daftar kategori dengan paging
+GET {{host}}/api/Kategori?PageNumber=1&PageSize=2&Urut=kat_nama%20asc
+
+### [GAGAL 400] Parameter Urut tidak valid
+GET {{host}}/api/Kategori?Urut=kat_nama;%20drop%20table
+
+### [BERHASIL 200] Tambah kategori baru unik
+POST {{host}}/api/Kategori
+Content-Type: application/json
+
+{
+  "namaKategori": "Aksesori",
+  "deskripsi": "Kebutuhan mouse, keyboard, dan kabel"
+}
+
+### [GAGAL 409 - Tugas c] Tambah kategori dengan nama duplikat
+POST {{host}}/api/Kategori
+Content-Type: application/json
+
+{
+  "namaKategori": "Hardware",
+  "deskripsi": "Tes nama kategori duplikat"
+}
+
+### [GAGAL 409 - Tugas c] Ubah kategori memakai nama kategori lain yang sudah ada
+PUT {{host}}/api/Kategori
+Content-Type: application/json
+
+{
+  "id": 1,
+  "namaKategori": "Software",
+  "deskripsi": "Tes bentrok nama saat edit"
+}
+
+### [GAGAL 404] Ubah kategori ID tidak ditemukan
+PUT {{host}}/api/Kategori
+Content-Type: application/json
+
+{
+  "id": 99,
+  "namaKategori": "Kategori Baru",
+  "deskripsi": "Tes ID tidak ada"
+}
+
+### [BERHASIL 200] Nonaktifkan kategori ID 5 (sesuaikan ID terakhir jika berbeda)
+PATCH {{host}}/api/Kategori/5/status
+
+### [BERHASIL 200 - Tugas d] Daftar pilihan dropdown kategori Aktif saja (tanpa paging)
+GET {{host}}/api/Kategori/aktif
+
+
+### =========================================================
+### 2. PENGUJIAN MASTER TEKNISI (Tugas a & Tugas b)
+### =========================================================
+
+### [BERHASIL 200] Daftar teknisi dengan paging
+GET {{host}}/api/Teknisi?PageNumber=1&PageSize=2&Urut=tek_nama%20asc
+
+### [BERHASIL 200] Cari teknisi berdasarkan nama/email
+GET {{host}}/api/Teknisi?SearchKeyword=andi&Urut=tek_nama%20asc
+
+### [BERHASIL 200] Detail teknisi ID 1
+GET {{host}}/api/Teknisi/1
+
+### [GAGAL 404] Detail teknisi ID 99 tidak ditemukan
+GET {{host}}/api/Teknisi/99
+
+### [BERHASIL 200] Tambah teknisi valid (menghasilkan id: 4)
+POST {{host}}/api/Teknisi
+Content-Type: application/json
+
+{
+  "namaTeknisi": "Salsabilla Febyanti",
+  "email": "salsa.teknisi@kampus.ac.id",
+  "noHp": "081298765432"
+}
+
+### [GAGAL 400 - Tugas b] Validasi nama < 3 karakter, format email salah, no HP bukan 10-13 digit
+POST {{host}}/api/Teknisi
+Content-Type: application/json
+
+{
+  "namaTeknisi": "Al",
+  "email": "bukan-email",
+  "noHp": "08123abc"
+}
+
+### [BERHASIL 200] Ubah teknisi ID 4 valid
+PUT {{host}}/api/Teknisi
+Content-Type: application/json
+
+{
+  "id": 4,
+  "namaTeknisi": "Salsabilla Febyanti",
+  "email": "salsabilla.tech@kampus.ac.id",
+  "noHp": "081298765439"
+}
+
+### [GAGAL 404] Ubah teknisi ID 99 tidak ditemukan
+PUT {{host}}/api/Teknisi
+Content-Type: application/json
+
+{
+  "id": 99,
+  "namaTeknisi": "Teknisi Uji",
+  "email": "uji@kampus.ac.id",
+  "noHp": "081234567899"
+}
+
+### [BERHASIL 200] Soft delete / nonaktifkan teknisi ID 4
+PATCH {{host}}/api/Teknisi/4/status
+
+### [BERHASIL 200] Filter teknisi berstatus Tidak Aktif
+GET {{host}}/api/Teknisi?Status=Tidak%20Aktif&Urut=tek_nama%20asc
